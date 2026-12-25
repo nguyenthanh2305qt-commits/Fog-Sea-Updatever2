@@ -27,6 +27,8 @@ jobs:
           sed -i "s/versionCode 1;/versionCode $((1000 + GITHUB_RUN_NUMBER));/" FogSeaAndroid/app/build.gradle
           sed -i 's/android:label="Fog-Sea"/android:label="Biển Sương"/' FogSeaAndroid/app/src/main/AndroidManifest.xml
           grep -q "keyAlias 'fogsea'" FogSeaAndroid/app/build.gradle
+          sed -i 's/web.webChromeClient = WebChromeClient()/web.webChromeClient = object : WebChromeClient() { override fun getDefaultVideoPoster(): android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888) }/' FogSeaAndroid/app/src/main/java/com/fogsea/game/MainActivity.kt
+          grep -q getDefaultVideoPoster FogSeaAndroid/app/src/main/java/com/fogsea/game/MainActivity.kt
       - name: Gắn icon
         env:
           GH_TOKEN: ${{ github.token }}
