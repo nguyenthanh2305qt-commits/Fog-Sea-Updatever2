@@ -27,39 +27,31 @@ jobs:
           sed -i "s/versionCode 1;/versionCode $((1000 + GITHUB_RUN_NUMBER));/" FogSeaAndroid/app/build.gradle
           sed -i 's/android:label="Fog-Sea"/android:label="Biển Sương"/' FogSeaAndroid/app/src/main/AndroidManifest.xml
           grep -q "keyAlias 'fogsea'" FogSeaAndroid/app/build.gradle
-          sed -i 's/web.webChromeClient = WebChromeClient()/web.webChromeClient = object : WebChromeClient() { override fun getDefaultVideoPoster(): android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888); override fun onShowFileChooser(v: android.webkit.WebView?, c: android.webkit.ValueCallback<Array<android.net.Uri>>?, p: WebChromeClient.FileChooserParams?): Boolean { PickActivity.cb?.onReceiveValue(null); PickActivity.cb = c; v!!.context.startActivity(android.content.Intent(v.context, PickActivity::class.java)); return true } }/' FogSeaAndroid/app/src/main/java/com/fogsea/game/MainActivity.kt
-          grep -q onShowFileChooser FogSeaAndroid/app/src/main/java/com/fogsea/game/MainActivity.kt
+          sed -i 's/web.webChromeClient = WebChromeClient()/web.webChromeClient = object : WebChromeClient() { override fun getDefaultVideoPoster(): android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888) }/' FogSeaAndroid/app/src/main/java/com/fogsea/game/MainActivity.kt
+          grep -q getDefaultVideoPoster FogSeaAndroid/app/src/main/java/com/fogsea/game/MainActivity.kt
       - name: Cho phép chọn ảnh (avatar, ảnh bìa)
         run: |
-          set -e
-          M=FogSeaAndroid/app/src/main/AndroidManifest.xml
-          cat > FogSeaAndroid/app/src/main/java/com/fogsea/game/PickActivity.kt <<'KT'
-          package com.fogsea.game
+          python3 - <<'PY'
+          p = 'FogSeaAndroid/app/src/main/java/com/fogsea/game/MainActivity.kt'
+          s = open(p, encoding='utf-8').read()
+          def rep(a, b):
+              global s
+              assert s.count(a) == 1, a
+              s = s.replace(a, b)
+          rep('override fun getDefaultVideoPoster', 'override fun onShowFileChooser(v: WebView?, c: android.webkit.ValueCallback<Array<android.net.Uri>>?, p: WebChromeClient.FileChooserParams?): Boolean { pick?.onReceiveValue(null); pick = c; val i = android.content.Intent(android.content.Intent.ACTION_GET_CONTENT).addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("image/*"); try { startActivityForResult(i, 1) } catch (e: Exception) { pick?.onReceiveValue(null); pick = null }; return true }; override fun getDefaultVideoPoster')
+          rep('    override fun onPause()', """    private var pick: android.webkit.ValueCallback<Array<android.net.Uri>>? = null
 
-          import android.app.Activity
-          import android.content.Intent
-          import android.net.Uri
-          import android.os.Bundle
-          import android.webkit.ValueCallback
-          import android.webkit.WebChromeClient
+              @Suppress("DEPRECATION")
+              override fun onActivityResult(req: Int, res: Int, data: android.content.Intent?) {
+                  super.onActivityResult(req, res, data)
+                  if (req != 1) return
+                  pick?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data))
+                  pick = null
+              }
 
-          class PickActivity : Activity() {
-              companion object { var cb: ValueCallback<Array<Uri>>? = null }
-              override fun onCreate(s: Bundle?) {
-                  super.onCreate(s)
-                  if (s != null) return
-                  val i = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
-                  try { startActivityForResult(i, 1) } catch (e: Exception) { done(null) }
-              }
-              override fun onActivityResult(req: Int, res: Int, data: Intent?) {
-                  done(WebChromeClient.FileChooserParams.parseResult(res, data))
-              }
-              private fun done(u: Array<Uri>?) { cb?.onReceiveValue(u); cb = null; finish() }
-          }
-          KT
-          grep -q 'android:configChanges' $M || sed -i 's#<activity #<activity android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" #' $M
-          sed -i 's#</application>#<activity android:name="com.fogsea.game.PickActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" /></application>#' $M
-          grep -q PickActivity $M
+              override fun onPause()""")
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
       - name: Gắn icon
         env:
           GH_TOKEN: ${{ github.token }}
