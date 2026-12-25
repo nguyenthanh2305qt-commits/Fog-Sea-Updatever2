@@ -48,19 +48,19 @@ jobs:
           @media (max-height:520px){
           .top{padding:0!important;display:block!important;height:100%}
           .place,.stats{position:absolute!important;left:8px!important;right:auto!important;width:136px!important;text-align:left!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important;margin:0!important}
-          .place{top:6px!important}
+          .place{top:58px!important}
           .place .kick{font-size:8px!important}
           .place h2{font-size:19px!important;margin:0!important}
           .place .sub{font-size:9.5px!important;margin-top:1px!important;line-height:1.3!important}
           .place *:not(h2):not(.kick){font-size:9.5px!important;line-height:1.35!important}
-          .stats{top:112px!important;gap:1px!important;align-items:flex-start}
+          .stats{top:150px!important;gap:1px!important;align-items:flex-start}
           .stats>div:first-child{display:flex;align-items:baseline;gap:5px}
           .stats .n{font-size:20px!important}
           .stats .l{font-size:8px!important}
           .stats .s{font-size:9.5px!important;line-height:1.3!important}
-          .tools{top:4px!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;flex-direction:row!important;gap:2px!important;padding:3px!important}
-          .tools button{width:min(50px,calc((100vw - 286px)/11))!important;min-width:0!important;height:52px!important;padding:0!important;font-size:24px!important}
-          div:has(>input.sin[placeholder="Chạm để chat"]){left:50%!important;top:68px!important;bottom:auto!important;transform:translateX(-50%);width:250px!important;display:flex;flex-direction:column-reverse}
+          .tools{zoom:1!important;top:5px!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;flex-direction:row!important;gap:2px!important;padding:3px!important}
+          .tools button{width:60px!important;min-width:0!important;height:60px!important;padding:0!important;font-size:30px!important}
+          div:has(>input.sin[placeholder="Chạm để chat"]){left:6px!important;top:4px!important;bottom:auto!important;transform:none;width:min(144px,calc(50vw - 251px))!important;min-width:104px;display:flex;flex-direction:column-reverse}
           div:has(>input.sin[placeholder="Chạm để chat"])[hidden]{display:none}
           div:has(>input.sin[placeholder="Chạm để chat"])>div{margin:5px 0 0!important;max-height:80px!important;font-size:12px}
           input.sin[placeholder="Chạm để chat"]{width:100%!important;height:30px!important;font-size:13px!important}
