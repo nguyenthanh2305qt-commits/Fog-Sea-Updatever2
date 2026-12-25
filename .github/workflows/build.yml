@@ -41,6 +41,54 @@ jobs:
           mkdir -p FogSeaAndroid/app/src/main/res/drawable-nodpi
           convert "$img" -auto-orient -resize 512x512^ -gravity center -extent 512x512 FogSeaAndroid/app/src/main/res/drawable-nodpi/icon.png
           sed -i 's#<application #<application android:icon="@drawable/icon" #' FogSeaAndroid/app/src/main/AndroidManifest.xml
+      - name: Giao diện gọn
+        run: |
+          cat >> FogSeaAndroid/app/src/main/assets/index.html <<'UI'
+          <style id="uiGon">
+          @media (max-height:520px){
+          .top{padding:0!important;display:block!important;height:100%}
+          .place,.stats{position:absolute!important;left:8px!important;right:auto!important;width:136px!important;text-align:left!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important;margin:0!important}
+          .place{top:6px!important}
+          .place .kick{font-size:8px!important}
+          .place h2{font-size:19px!important;margin:0!important}
+          .place .sub{font-size:9.5px!important;margin-top:1px!important;line-height:1.3!important}
+          .place *:not(h2):not(.kick){font-size:9.5px!important;line-height:1.35!important}
+          .stats{top:112px!important;gap:1px!important;align-items:flex-start}
+          .stats>div:first-child{display:flex;align-items:baseline;gap:5px}
+          .stats .n{font-size:20px!important}
+          .stats .l{font-size:8px!important}
+          .stats .s{font-size:9.5px!important;line-height:1.3!important}
+          .tools{top:4px!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;flex-direction:row!important;gap:2px!important;padding:3px!important}
+          .tools button{width:min(50px,calc((100vw - 286px)/11))!important;min-width:0!important;height:52px!important;padding:0!important;font-size:24px!important}
+          div:has(>input.sin[placeholder="Chạm để chat"]){left:50%!important;top:68px!important;bottom:auto!important;transform:translateX(-50%);width:250px!important;display:flex;flex-direction:column-reverse}
+          div:has(>input.sin[placeholder="Chạm để chat"])[hidden]{display:none}
+          div:has(>input.sin[placeholder="Chạm để chat"])>div{margin:5px 0 0!important;max-height:80px!important;font-size:12px}
+          input.sin[placeholder="Chạm để chat"]{width:100%!important;height:30px!important;font-size:13px!important}
+          #mini{left:auto!important;right:8px!important;top:6px!important;bottom:auto!important;width:120px!important;height:80px!important}
+          #miniZoom{left:auto!important;right:8px!important;top:90px!important;bottom:auto!important}
+          #miniZoom button{width:30px!important;height:26px!important}
+          #engBtn{top:122px!important;right:8px!important;height:30px!important}
+          #coord{top:158px!important;right:8px!important}
+          #joy,body.land #joy{width:156px!important;height:156px!important;left:max(16px,env(safe-area-inset-left,0px))!important;bottom:12px!important}
+          #joy::before{inset:46px!important}
+          #knob{width:70px!important;height:70px!important;margin:-35px 0 0 -35px!important}
+          #socPanel .sbox{width:min(560px,86vw)!important;max-height:90vh!important;padding:8px 12px!important;border-radius:14px!important;font-size:11px!important;line-height:1.35!important}
+          #socPanel .srow{gap:6px!important;margin:4px 0!important}
+          #socPanel .scover{height:64px!important;aspect-ratio:auto!important;border-radius:10px!important}
+          #socPanel .sav{width:52px!important;height:52px!important;margin:-28px 0 0 10px!important}
+          #socPanel .sgrid>div:not(.sfish){grid-column:1/-1}
+          #socPanel h2{font-size:17px!important;margin:3px 0!important}
+          #socPanel h3{font-size:13px!important;margin:7px 0 4px!important}
+          #socPanel button{font-size:11.5px!important;padding:6px 10px!important;min-height:30px!important;height:auto!important;margin:0!important}
+          #socPanel .sin{font-size:12px!important;padding:5px 8px!important}
+          #socPanel .sgrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))!important;gap:5px!important}
+          #socPanel .sfish{padding:5px!important;font-size:10px!important}
+          #socPanel .sfish i{width:30px!important;height:30px!important;font-size:17px!important;line-height:30px!important}
+          #socPanel .sfish b{font-size:10.5px!important}
+          #socPanel .sfish span{font-size:9px!important}
+          }
+          </style>
+          UI
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
