@@ -1,5 +1,7 @@
 name: Build APK
 on:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +27,18 @@ jobs:
           sed -i "s/versionCode 1;/versionCode $((1000 + GITHUB_RUN_NUMBER));/" FogSeaAndroid/app/build.gradle
           sed -i 's/android:label="Fog-Sea"/android:label="Biển Sương"/' FogSeaAndroid/app/src/main/AndroidManifest.xml
           grep -q "keyAlias 'fogsea'" FogSeaAndroid/app/build.gradle
+      - name: Gắn icon
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release download -R "$GITHUB_REPOSITORY" -p '*.png' -p '*.jpg' -p '*.jpeg' -p '*.webp' -D icon || true
+          img=$(find icon -type f 2>/dev/null | head -n 1)
+          if [ -z "$img" ]; then echo "Khong co anh, dung icon mac dinh"; exit 0; fi
+          command -v convert >/dev/null || { sudo apt-get update -q; sudo apt-get install -y -q imagemagick; }
+          mkdir -p FogSeaAndroid/app/src/main/res/drawable-nodpi
+          convert "$img" -auto-orient -resize 512x512^ -gravity center -extent 512x512 FogSeaAndroid/app/src/main/res/drawable-nodpi/icon.png
+          sed -i 's#<application #<application android:icon="@drawable/icon" #' FogSeaAndroid/app/src/main/AndroidManifest.xml
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
