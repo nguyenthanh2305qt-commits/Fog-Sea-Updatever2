@@ -29,29 +29,6 @@ jobs:
           grep -q "keyAlias 'fogsea'" FogSeaAndroid/app/build.gradle
           sed -i 's/web.webChromeClient = WebChromeClient()/web.webChromeClient = object : WebChromeClient() { override fun getDefaultVideoPoster(): android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888) }/' FogSeaAndroid/app/src/main/java/com/fogsea/game/MainActivity.kt
           grep -q getDefaultVideoPoster FogSeaAndroid/app/src/main/java/com/fogsea/game/MainActivity.kt
-      - name: Cho phép chọn ảnh (avatar, ảnh bìa)
-        run: |
-          python3 - <<'PY'
-          p = 'FogSeaAndroid/app/src/main/java/com/fogsea/game/MainActivity.kt'
-          s = open(p, encoding='utf-8').read()
-          def rep(a, b):
-              global s
-              assert s.count(a) == 1, a
-              s = s.replace(a, b)
-          rep('override fun getDefaultVideoPoster', 'override fun onShowFileChooser(v: WebView?, c: android.webkit.ValueCallback<Array<android.net.Uri>>?, p: WebChromeClient.FileChooserParams?): Boolean { pick?.onReceiveValue(null); pick = c; val i = android.content.Intent(android.content.Intent.ACTION_GET_CONTENT).addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("image/*"); try { startActivityForResult(i, 1) } catch (e: Exception) { pick?.onReceiveValue(null); pick = null }; return true }; override fun getDefaultVideoPoster')
-          rep('    override fun onPause()', """    private var pick: android.webkit.ValueCallback<Array<android.net.Uri>>? = null
-
-              @Suppress("DEPRECATION")
-              override fun onActivityResult(req: Int, res: Int, data: android.content.Intent?) {
-                  super.onActivityResult(req, res, data)
-                  if (req != 1) return
-                  pick?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data))
-                  pick = null
-              }
-
-              override fun onPause()""")
-          open(p, 'w', encoding='utf-8').write(s)
-          PY
       - name: Gắn icon
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,45 +47,45 @@ jobs:
           <style id="uiGon">
           @media (max-height:520px){
           .top{padding:0!important;display:block!important;height:100%}
-          .place,.stats{position:absolute!important;left:8px!important;right:auto!important;width:190px!important;text-align:left!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important;margin:0!important}
+          .place,.stats{position:absolute!important;left:8px!important;right:auto!important;width:136px!important;text-align:left!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important;margin:0!important}
           .place{top:58px!important}
-          .place .kick{font-size:11px!important}
-          .place h2{font-size:25px!important;margin:0!important}
-          .place .sub{font-size:13px!important;margin-top:1px!important;line-height:1.3!important}
-          .place *:not(h2):not(.kick){font-size:13px!important;line-height:1.35!important}
-          .stats{top:188px!important;gap:1px!important;align-items:flex-start}
+          .place .kick{font-size:8px!important}
+          .place h2{font-size:19px!important;margin:0!important}
+          .place .sub{font-size:9.5px!important;margin-top:1px!important;line-height:1.3!important}
+          .place *:not(h2):not(.kick){font-size:9.5px!important;line-height:1.35!important}
+          .stats{top:150px!important;gap:1px!important;align-items:flex-start}
           .stats>div:first-child{display:flex;align-items:baseline;gap:5px}
-          .stats .n{font-size:27px!important}
-          .stats .l{font-size:11px!important}
-          .stats .s{font-size:13px!important;line-height:1.3!important}
+          .stats .n{font-size:20px!important}
+          .stats .l{font-size:8px!important}
+          .stats .s{font-size:9.5px!important;line-height:1.3!important}
           .tools{zoom:1!important;top:5px!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;flex-direction:row!important;gap:2px!important;padding:3px!important}
           .tools button{width:60px!important;min-width:0!important;height:60px!important;padding:0!important;font-size:30px!important}
           div:has(>input.sin[placeholder="Chạm để chat"]){left:6px!important;top:4px!important;bottom:auto!important;transform:none;width:min(144px,calc(50vw - 251px))!important;min-width:104px;display:flex;flex-direction:column-reverse}
           div:has(>input.sin[placeholder="Chạm để chat"])[hidden]{display:none}
-          div:has(>input.sin[placeholder="Chạm để chat"])>div{margin:5px 0 0!important;max-height:100px!important;font-size:15px}
-          input.sin[placeholder="Chạm để chat"]{width:100%!important;height:36px!important;font-size:15px!important}
-          #mini{left:auto!important;right:8px!important;top:6px!important;bottom:auto!important;width:clamp(120px,calc(50vw - 355px),180px)!important;height:clamp(80px,calc((50vw - 355px) * .667),120px)!important}
-          #miniZoom{left:auto!important;right:8px!important;top:132px!important;bottom:auto!important}
-          #miniZoom button{width:40px!important;height:32px!important;font-size:18px!important}
-          #engBtn{top:170px!important;right:8px!important;height:36px!important;font-size:14px!important}
-          #coord{top:212px!important;right:8px!important;font-size:13px!important}
+          div:has(>input.sin[placeholder="Chạm để chat"])>div{margin:5px 0 0!important;max-height:80px!important;font-size:12px}
+          input.sin[placeholder="Chạm để chat"]{width:100%!important;height:30px!important;font-size:13px!important}
+          #mini{left:auto!important;right:8px!important;top:6px!important;bottom:auto!important;width:120px!important;height:80px!important}
+          #miniZoom{left:auto!important;right:8px!important;top:90px!important;bottom:auto!important}
+          #miniZoom button{width:30px!important;height:26px!important}
+          #engBtn{top:122px!important;right:8px!important;height:30px!important}
+          #coord{top:158px!important;right:8px!important}
           #joy,body.land #joy{width:156px!important;height:156px!important;left:max(16px,env(safe-area-inset-left,0px))!important;bottom:12px!important}
           #joy::before{inset:46px!important}
           #knob{width:70px!important;height:70px!important;margin:-35px 0 0 -35px!important}
-          #socPanel .sbox{width:min(560px,86vw)!important;max-height:90vh!important;padding:8px 12px!important;border-radius:14px!important;font-size:14px!important;line-height:1.35!important}
+          #socPanel .sbox{width:min(560px,86vw)!important;max-height:90vh!important;padding:8px 12px!important;border-radius:14px!important;font-size:11px!important;line-height:1.35!important}
           #socPanel .srow{gap:6px!important;margin:4px 0!important}
           #socPanel .scover{height:64px!important;aspect-ratio:auto!important;border-radius:10px!important}
           #socPanel .sav{width:52px!important;height:52px!important;margin:-28px 0 0 10px!important}
           #socPanel .sgrid>div:not(.sfish){grid-column:1/-1}
-          #socPanel h2{font-size:21px!important;margin:3px 0!important}
-          #socPanel h3{font-size:16px!important;margin:7px 0 4px!important}
-          #socPanel button{font-size:14px!important;padding:6px 10px!important;min-height:30px!important;height:auto!important;margin:0!important}
-          #socPanel .sin{font-size:15px!important;padding:5px 8px!important}
+          #socPanel h2{font-size:17px!important;margin:3px 0!important}
+          #socPanel h3{font-size:13px!important;margin:7px 0 4px!important}
+          #socPanel button{font-size:11.5px!important;padding:6px 10px!important;min-height:30px!important;height:auto!important;margin:0!important}
+          #socPanel .sin{font-size:12px!important;padding:5px 8px!important}
           #socPanel .sgrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))!important;gap:5px!important}
-          #socPanel .sfish{padding:5px!important;font-size:13px!important}
+          #socPanel .sfish{padding:5px!important;font-size:10px!important}
           #socPanel .sfish i{width:30px!important;height:30px!important;font-size:17px!important;line-height:30px!important}
-          #socPanel .sfish b{font-size:13.5px!important}
-          #socPanel .sfish span{font-size:12px!important}
+          #socPanel .sfish b{font-size:10.5px!important}
+          #socPanel .sfish span{font-size:9px!important}
           }
           </style>
           UI
