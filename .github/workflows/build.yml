@@ -27,8 +27,6 @@ jobs:
           sed -i "s/versionCode 1;/versionCode $((1000 + GITHUB_RUN_NUMBER));/" FogSeaAndroid/app/build.gradle
           sed -i 's/android:label="Fog-Sea"/android:label="Biển Sương"/' FogSeaAndroid/app/src/main/AndroidManifest.xml
           grep -q "keyAlias 'fogsea'" FogSeaAndroid/app/build.gradle
-          sed -i 's/web.webChromeClient = WebChromeClient()/web.webChromeClient = object : WebChromeClient() { override fun getDefaultVideoPoster(): android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888) }/' FogSeaAndroid/app/src/main/java/com/fogsea/game/MainActivity.kt
-          grep -q getDefaultVideoPoster FogSeaAndroid/app/src/main/java/com/fogsea/game/MainActivity.kt
       - name: Gắn icon
         env:
           GH_TOKEN: ${{ github.token }}
@@ -157,6 +155,49 @@ jobs:
           a=s.find('  function showProfile(id) {'); b=s.find('  function showLan(')
           if a<0 or b<a: sys.exit('Khong tim thay bang ho so trong social.js')
           s=s[:a]+open('/tmp/pro.js',encoding='utf-8').read()+s[b:]
+          open(p,'w',encoding='utf-8').write(s)
+          PY
+      - name: Cho chọn ảnh trong app
+        run: |
+          python3 - <<'PY'
+          import sys
+          p='FogSeaAndroid/app/src/main/java/com/fogsea/game/MainActivity.kt'
+          s=open(p,encoding='utf-8').read()
+          old='web.webChromeClient = WebChromeClient()'
+          cls='private lateinit var lan: Lan'
+          if old not in s or cls not in s: sys.exit('MainActivity.kt khac ban du kien')
+          client='''web.webChromeClient = object : WebChromeClient() {
+                      override fun getDefaultVideoPoster(): android.graphics.Bitmap =
+                          android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
+
+                      override fun onShowFileChooser(view: WebView?, callback: android.webkit.ValueCallback<Array<android.net.Uri>>?,
+                                                     params: WebChromeClient.FileChooserParams?): Boolean {
+                          filePick?.onReceiveValue(null)
+                          filePick = callback
+                          val pick = android.content.Intent(android.content.Intent.ACTION_GET_CONTENT)
+                          pick.addCategory(android.content.Intent.CATEGORY_OPENABLE)
+                          pick.type = "image/*"
+                          return try {
+                              startActivityForResult(android.content.Intent.createChooser(pick, "Chọn ảnh"), 41)
+                              true
+                          } catch (e: android.content.ActivityNotFoundException) {
+                              filePick = null
+                              false
+                          }
+                      }
+                  }'''
+          result=cls+'''
+              private var filePick: android.webkit.ValueCallback<Array<android.net.Uri>>? = null
+
+              @Suppress("DEPRECATION")
+              override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+                  super.onActivityResult(requestCode, resultCode, data)
+                  if (requestCode != 41) return
+                  val uri = if (resultCode == Activity.RESULT_OK) data?.data else null
+                  filePick?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+                  filePick = null
+              }'''
+          s=s.replace(old,client).replace(cls,result)
           open(p,'w',encoding='utf-8').write(s)
           PY
       - uses: actions/setup-java@v4
